@@ -20,86 +20,74 @@ public class CoffeeMachine {
 
             switch (choice) {
                 case 1:
-                    // Initialize the name of Espresso
+                    // Initialize the name and price of Espresso
                     String espressoName = "Espresso";
-
-                    // Initialize the price of Espresso per serving
                     double espressoPrice = 2.50;
 
-                    // Ask the user for the type of roast and store it in espressoRoast
+                    // Ask the user for the type of roast
                     System.out.print("What Roast would you like? (light, medium, dark): ");
                     String espressoRoast = keyboard.next();
 
-                    // Ask the user for the number of shots and store it in numberOfShots
+                    // Ask the user for the number of servings
                     System.out.print("How many servings would you like? (a number please): ");
                     int numberOfShots = keyboard.nextInt();
 
-                    Espresso myEspresso =  null;
-
-                                try {
-                        myEspresso = new Espresso(espressoName, espressoRoast, espressoPrice, numberOfShots);
-                    } catch (ArithmeticException e) {
-                        System.out.println("Invalid Servings, please enter How many servings would you like? (a number please): ");
-                        numberOfShots = keyboard.nextInt();
-                    } finally {
-                        myEspresso = new Espresso(espressoName, espressoRoast, espressoPrice, numberOfShots);
+                    // Retry until a valid number of servings is provided
+                    Espresso myEspresso = null;
+                    while (myEspresso == null) {
+                        try {
+                            myEspresso = new Espresso(espressoName, espressoRoast, espressoPrice, numberOfShots);
+                        } catch (ArithmeticException e) {
+                            System.out.println("Invalid servings: " + e.getMessage());
+                            System.out.print("How many servings would you like? (a number please): ");
+                            numberOfShots = keyboard.nextInt();
+                        }
                     }
 
                     myEspresso.grindBeans();
-
                     myEspresso.brewCoffee();
-
                     myEspresso.printInfo();
-
                     myEspresso.printEspressoDetails();
-
                     break;
                 case 2:
-
-                    // Initialize the name of Latte
+                    // Initialize the name and price of Latte
                     String latteName = "Latte";
-
-                    // Initialize the price of Latte
                     double lattePrice = 3.50;
 
-                    // Ask the user for the type of roast and store it in latteRoast
+                    // Ask the user for the type of roast
                     System.out.print("What Roast would you like? (light, medium, dark): ");
                     String latteRoast = keyboard.next();
 
-                    // Ask the user for the milk type and store it in milkType
+                    // Ask the user for the milk type
                     System.out.print("What milk type would you like? (whole, skim, almond, oat): ");
                     String milkType = keyboard.next();
 
-                    // Ask the user if they want syrup or not
-                    System.out.print("Would you like syrup? (yes/ no): ");
+                    // Ask the user if they want syrup
+                    System.out.print("Would you like syrup? (yes/no): ");
                     String syrupWanted = keyboard.next();
 
                     String syrupFlavor = "no";
-                    // if syrupWanted is yes, Ask the user for the syrup flavor and store it in syrupFlavor
                     if (syrupWanted.equals("yes")) {
                         System.out.print("Which flavor would you like? (vanilla, caramel, hazelnut): ");
                         syrupFlavor = keyboard.next();
                     }
 
+                    // Retry until a valid milk type is provided
                     Latte myLatte = null;
-
-                    try {
-                        myLatte = new Latte(latteName, latteRoast, lattePrice, milkType, syrupFlavor);
-                    } catch (IllegalArgumentException e) {
-                        System.out.print("Please enter what milk type would you like? (whole, skim, almond, oat): ");
-                        milkType = keyboard.next();
-                    } finally {
-                        myLatte = new Latte(latteName, latteRoast, lattePrice, milkType, syrupFlavor);
+                    while (myLatte == null) {
+                        try {
+                            myLatte = new Latte(latteName, latteRoast, lattePrice, milkType, syrupFlavor);
+                        } catch (IllegalArgumentException e) {
+                            System.out.println("Invalid milk type: " + e.getMessage());
+                            System.out.print("What milk type would you like? (whole, skim, almond, oat): ");
+                            milkType = keyboard.next();
+                        }
                     }
 
                     myLatte.grindBeans();
-
                     myLatte.brewCoffee();
-
                     myLatte.printInfo();
-
                     myLatte.printLatteDetails();
-
                     break;
                 case 3:
                     System.out.println("Thank you for using the Coffee Machine!");

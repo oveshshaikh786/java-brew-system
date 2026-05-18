@@ -1,16 +1,14 @@
-import com.sun.jdi.InvalidTypeException;
-
 public class Latte extends Coffee {
     String milkType;
     String syrupFlavor;
 
-        public Latte(String name, String roast, double price, String milkType, String syrupFlavor) throws IllegalArgumentException {
+    public Latte(String name, String roast, double price, String milkType, String syrupFlavor) throws IllegalArgumentException {
         super(name, roast, price);
 
         if (!milkType.equals("whole") && !milkType.equals("skim") && !milkType.equals("almond") && !milkType.equals("oat")) {
             throw new IllegalArgumentException("Please select a valid Milk type!");
         }
-              this.milkType = milkType;
+        this.milkType = milkType;
         this.syrupFlavor = syrupFlavor;
     }
 

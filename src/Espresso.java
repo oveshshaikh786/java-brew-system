@@ -1,16 +1,14 @@
-import com.sun.jdi.InvalidTypeException;
-
 public class Espresso extends Coffee {
 
     int numberOfShots;
 
-      public Espresso(String name, String roast, double price, int numberOfShots) throws ArithmeticException {
+    public Espresso(String name, String roast, double price, int numberOfShots) throws ArithmeticException {
         super(name, roast, price);
 
-                this.numberOfShots = numberOfShots;
         if (numberOfShots <= 0) {
             throw new ArithmeticException("please select at least 1 serving!");
         }
+        this.numberOfShots = numberOfShots;
     }
 
     public void printEspressoDetails() {

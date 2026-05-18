@@ -1,5 +1,3 @@
-import com.sun.jdi.InvalidTypeException;
-
 public class Coffee {
 
     // Attributes to store information about the coffee
@@ -16,14 +14,14 @@ public class Coffee {
 
         try {
             setCaffeineLevel();
-        } catch(InvalidTypeException e) {
+        } catch (IllegalArgumentException e) {
             caffeineLevelInMg = 50;
         }
         // The constructor calls the method to set the caffeine level based on the roast
     }
 
      // Method to set the caffeine level of the coffee based on the roast
-    public void setCaffeineLevel() throws InvalidTypeException {
+    public void setCaffeineLevel() throws IllegalArgumentException {
         if (roast.equals("light")) {
             caffeineLevelInMg = 50;
         } else if (roast.equals("medium")) {
@@ -31,7 +29,7 @@ public class Coffee {
         } else if (roast.equals("dark")) {
             caffeineLevelInMg = 150;
         } else {
-            throw new InvalidTypeException("invalid roast: '" + roast + "', please select a valid roast type!");
+            throw new IllegalArgumentException("invalid roast: '" + roast + "', please select a valid roast type!");
         }
     }
 

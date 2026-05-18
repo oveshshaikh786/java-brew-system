@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Brew System</title>
+  <style>
+    /* ── Reset & base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #1c120a;
+      --card:         #302012;
+      --card-border:  #5a3c1e;
+      --accent:       #c38237;
+      --accent-hov:   #dc9b4b;
+      --text:         #f0dcb9;
+      --muted:        #9b8260;
+      --tab-off:      #3c2a16;
+      --success-bg:   #264414;
+      --error-bg:     #581c1c;
+      --history-bg:   #23160a;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 0 40px;
+    }
+
+    /* ── Header ───────────────────────────────────────────────────── */
+    header {
+      width: 100%;
+      background: var(--card);
+      border-bottom: 2px solid var(--card-border);
+      text-align: center;
+      padding: 22px 20px 16px;
+    }
+    header h1 {
+      font-family: Georgia, serif;
+      font-size: 2rem;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    /* ── Main container ───────────────────────────────────────────── */
+    main {
+      width: 100%;
+      max-width: 520px;
+      padding: 24px 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ── Tab buttons ──────────────────────────────────────────────── */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tab-btn {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .tab-btn.active   { background: var(--accent);  color: var(--bg); }
+    .tab-btn.inactive { background: var(--tab-off); color: var(--muted); }
+    .tab-btn:hover:not(.active) { background: #4a3018; }
+
+    /* ── Form card ────────────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 22px 24px;
+    }
+    .card h2 {
+      font-size: 1rem;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .form-panel { display: none; }
+    .form-panel.active { display: block; }
+
+    .field {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .field label {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .field select,
+    .field input[type="number"] {
+      background: #413119;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+    }
+    .field select:focus,
+    .field input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+    .field input[type="number"] { width: 90px; }
+
+    /* Syrup row hidden by default */
+    .syrup-row { display: none; }
+    .syrup-row.visible { display: grid; }
+
+    /* Checkbox */
+    .field input[type="checkbox"] {
+      width: 18px; height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* ── Button row ───────────────────────────────────────────────── */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-order { background: var(--accent); color: var(--bg); }
+    .btn-order:hover { background: var(--accent-hov); }
+    .btn-clear { background: #46321a; color: var(--muted); }
+    .btn-clear:hover { background: #5f4022; }
+
+    /* ── Receipt ──────────────────────────────────────────────────── */
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .receipt {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      min-height: 120px;
+      white-space: pre-wrap;
+      transition: background 0.3s;
+    }
+    .receipt.success { background: var(--success-bg); }
+    .receipt.error   { background: var(--error-bg);   }
+
+    /* ── History ──────────────────────────────────────────────────── */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .history-clear-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .history-clear-btn:hover { color: var(--text); }
+
+    #history-list {
+      background: var(--history-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+    }
+    #history-list:empty::after {
+      content: 'No orders yet.';
+      display: block;
+      padding: 12px 14px;
+      color: var(--muted);
+    }
+    .history-entry {
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--card-border);
+      color: var(--muted);
+    }
+    .history-entry:last-child { border-bottom: none; }
+    .history-entry span.hi { color: var(--text); }
+
+    /* scrollbar */
+    #history-list::-webkit-scrollbar { width: 6px; }
+    #history-list::-webkit-scrollbar-track { background: var(--history-bg); }
+    #history-list::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 3px; }
+
+    /* ── Footer ───────────────────────────────────────────────────── */
+    footer {
+      width: 100%;
+      background: var(--card);
+      border-top: 1px solid var(--card-border);
+      text-align: center;
+      padding: 10px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Java Brew System</h1>
+  <p>Your personal coffee machine</p>
+</header>
+
+<main>
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active"   id="tab-espresso" onclick="switchTab('espresso')">Espresso</button>
+    <button class="tab-btn inactive" id="tab-latte"    onclick="switchTab('latte')">Latte</button>
+  </div>
+
+  <!-- Form card -->
+  <div class="card">
+    <!-- Espresso form -->
+    <div class="form-panel active" id="panel-espresso">
+      <h2>Espresso Options</h2>
+
+      <div class="field">
+        <label for="esp-roast">Roast</label>
+        <select id="esp-roast">
+          <option>light</option>
+          <option selected>medium</option>
+          <option>dark</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="esp-servings">Servings</label>
+        <input type="number" id="esp-servings" value="1" min="1" max="20" />
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-order" onclick="orderEspresso()">Order Now</button>
+        <button class="btn btn-clear" onclick="clearReceipt()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Latte form -->
+    <div class="form-panel" id="panel-latte">
+      <h2>Latte Options</h2>
+
+      <div class="field">
+        <label for="lat-roast">Roast</label>
+        <select id="lat-roast">
+          <option>light</option>
+          <option selected>medium</option>
+          <option>dark</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="lat-milk">Milk Type</label>
+        <select id="lat-milk">
+          <option>whole</option>
+          <option>skim</option>
+          <option>almond</option>
+          <option>oat</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="lat-syrup-check">Add Syrup?</label>
+        <input type="checkbox" id="lat-syrup-check" onchange="toggleSyrup()" />
+      </div>
+
+      <div class="field syrup-row" id="syrup-row">
+        <label for="lat-flavor">Syrup Flavor</label>
+        <select id="lat-flavor">
+          <option>vanilla</option>
+          <option>caramel</option>
+          <option>hazelnut</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-order" onclick="orderLatte()">Order Now</button>
+        <button class="btn btn-clear" onclick="clearReceipt()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt -->
+  <div>
+    <div class="section-label">Last Order</div>
+    <div class="receipt" id="receipt"></div>
+  </div>
+
+  <!-- History -->
+  <div>
+    <div class="history-header">
+      <div class="section-label" style="margin:0">Order History</div>
+      <button class="history-clear-btn" onclick="clearHistory()">Clear History</button>
+    </div>
+    <div id="history-list"></div>
+  </div>
+</main>
+
+<footer>Java Brew System &nbsp;-&nbsp; Web Edition &nbsp;|&nbsp; GitHub Pages</footer>
+
+<script>
+  // ── Coffee data ─────────────────────────────────────────────────────────
+  const CAFFEINE = { light: 50, medium: 100, dark: 150 };
+  const PRICES   = { Espresso: 2.50, Latte: 3.50 };
+
+  // ── Tab switching ────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    ['espresso', 'latte'].forEach(t => {
+      document.getElementById('tab-' + t).className =
+        'tab-btn ' + (t === tab ? 'active' : 'inactive');
+      document.getElementById('panel-' + t).className =
+        'form-panel' + (t === tab ? ' active' : '');
+    });
+    clearReceipt();
+  }
+
+  // ── Syrup toggle ─────────────────────────────────────────────────────────
+  function toggleSyrup() {
+    const row = document.getElementById('syrup-row');
+    row.classList.toggle('visible', document.getElementById('lat-syrup-check').checked);
+  }
+
+  // ── Order Espresso ───────────────────────────────────────────────────────
+  function orderEspresso() {
+    const roast    = document.getElementById('esp-roast').value;
+    const servings = parseInt(document.getElementById('esp-servings').value);
+
+    if (isNaN(servings) || servings < 1) {
+      showReceipt('error', 'Error: please select at least 1 serving!');
+      return;
+    }
+
+    const caffeine = CAFFEINE[roast];
+    const total    = (PRICES.Espresso * servings).toFixed(2);
+
+    const receipt =
+      `+--------------------------+\n` +
+      `|     ORDER CONFIRMED      |\n` +
+      `+--------------------------+\n\n` +
+      `  Drink     : Espresso\n` +
+      `  Roast     : ${roast}\n` +
+      `  Caffeine  : ${caffeine} mg\n` +
+      `  Servings  : ${servings}\n` +
+      `  Price/cup : $2.50\n` +
+      `  Total     : $${total}\n\n` +
+      `  Grinding beans...  [done]\n` +
+      `  Brewing espresso... [done]\n\n` +
+      `  Enjoy your coffee!`;
+
+    showReceipt('success', receipt);
+    addHistory('Espresso', roast, `${servings} serving(s)`, `$${total}`);
+  }
+
+  // ── Order Latte ──────────────────────────────────────────────────────────
+  function orderLatte() {
+    const roast    = document.getElementById('lat-roast').value;
+    const milk     = document.getElementById('lat-milk').value;
+    const hasSyrup = document.getElementById('lat-syrup-check').checked;
+    const syrup    = hasSyrup ? document.getElementById('lat-flavor').value : 'none';
+    const caffeine = CAFFEINE[roast];
+
+    const receipt =
+      `+--------------------------+\n` +
+      `|     ORDER CONFIRMED      |\n` +
+      `+--------------------------+\n\n` +
+      `  Drink     : Latte\n` +
+      `  Roast     : ${roast}\n` +
+      `  Caffeine  : ${caffeine} mg\n` +
+      `  Milk      : ${milk}\n` +
+      `  Syrup     : ${syrup}\n` +
+      `  Total     : $3.50\n\n` +
+      `  Grinding beans... [done]\n` +
+      `  Steaming milk...  [done]\n` +
+      `  Brewing latte...  [done]\n\n` +
+      `  Enjoy your coffee!`;
+
+    showReceipt('success', receipt);
+    addHistory('Latte', roast, `${milk} milk`, '$3.50');
+  }
+
+  // ── Receipt helpers ──────────────────────────────────────────────────────
+  function showReceipt(state, text) {
+    const el = document.getElementById('receipt');
+    el.className = 'receipt ' + state;
+    el.textContent = text;
+  }
+
+  function clearReceipt() {
+    const el = document.getElementById('receipt');
+    el.className = 'receipt';
+    el.textContent = '';
+  }
+
+  // ── History ──────────────────────────────────────────────────────────────
+  function addHistory(drink, roast, detail, total) {
+    const now  = new Date().toLocaleTimeString();
+    const list = document.getElementById('history-list');
+    const row  = document.createElement('div');
+    row.className = 'history-entry';
+    row.innerHTML =
+      `[${now}] &nbsp;<span class="hi">${drink}</span> &nbsp;` +
+      `${roast} &nbsp;|&nbsp; ${detail} &nbsp;|&nbsp; <span class="hi">${total}</span>`;
+    list.insertBefore(row, list.firstChild);
+  }
+
+  function clearHistory() {
+    document.getElementById('history-list').innerHTML = '';
+  }
+</script>
+</body>
+</html>
